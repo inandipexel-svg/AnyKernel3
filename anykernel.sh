@@ -48,5 +48,6 @@ fi;
 grep -Fqx "import /init.astralis.rc" "$ASTRALIS_INIT_RC" || abort "Astralis init import verification failed.";
 mkdir -p "$ramdisk/sbin/astralis/init.d/post-fs-data" "$ramdisk/sbin/astralis/init.d/boot-completed";
 [ -f "$ramdisk/sbin/astralis/astralis-init.sh" ] || abort "Astralis init runner is missing.";
+set_perm_recursive 0 0 0750 0750 "$ramdisk/sbin/astralis" || abort "Failed to set Astralis init.d permissions.";
 write_boot;
 ## end boot install
