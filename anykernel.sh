@@ -18,8 +18,8 @@ supported.patchlevels=
 # begin attributes
 attributes() {
 set_perm_recursive 0 0 755 644 $ramdisk/*;
-set_perm 0 0 0644 $ramdisk/init.astralis.rc;
-set_perm_recursive 0 0 750 750 $ramdisk/sbin;
+[ -f "$ramdisk/init.astralis.rc" ] && set_perm 0 0 0644 "$ramdisk/init.astralis.rc";
+[ -d "$ramdisk/sbin/astralis" ] && set_perm_recursive 0 0 0750 0750 "$ramdisk/sbin/astralis";
 } # end attributes
 
 
@@ -34,6 +34,19 @@ patch_vbmeta_flag=auto;
 
 # boot install
 dump_boot;
-append_file init.rc "import /init.astralis.rc" patch/init.rc;
+
+# Install Astralis init integration using absolute paths. AnyKernel's
+# unpack_ramdisk leaves the working directory inside $ramdisk.
+ASTRALIS_INIT_RC="$ramdisk/init.rc";
+ASTRALIS_PATCH="$patch/init.rc";
+[ -f "$ASTRALIS_PATCH" ] || abort "Astralis init patch is missing.";
+[ -f "$ramdisk/init.astralis.rc" ] || abort "Astralis init rc is missing.";
+[ -f "$ASTRALIS_INIT_RC" ] || : > "$ASTRALIS_INIT_RC";
+if ! grep -Fqx "import /init.astralis.rc" "$ASTRALIS_INIT_RC"; then
+  printf '\nimport /init.astralis.rc\n' >> "$ASTRALIS_INIT_RC" || abort "Failed to append Astralis init import.";
+fi;
+grep -Fqx "import /init.astralis.rc" "$ASTRALIS_INIT_RC" || abort "Astralis init import verification failed.";
+mkdir -p "$ramdisk/sbin/astralis/init.d/post-fs-data" "$ramdisk/sbin/astralis/init.d/boot-completed";
+[ -f "$ramdisk/sbin/astralis/astralis-init.sh" ] || abort "Astralis init runner is missing.";
 write_boot;
 ## end boot install
