@@ -1,19 +1,22 @@
-# Astralis LMKD memory-pressure overrides.
-# Early boot: fallback properties consumed during LMKD initialization.
+# Astralis Init.d Mods
+# This file is imported from the ramdisk init configuration.
+
+# Earliest property overrides. These are property settings, not shell scripts.
 on early-init
     setprop ro.lmk.swap_free_low_percentage 10
     setprop ro.lmk.psi_partial_stall_ms 700
     setprop ro.lmk.psi_complete_stall_ms 1000
 
-# post-fs-data: DeviceConfig overrides. LMKD reads lmkd_native first,
-# then falls back to ro.lmk.*. Keep the values aligned across both paths.
+# Run user extensions only after Android's system and data mounts are ready.
 on post-fs-data
     setprop persist.device_config.lmkd_native.swap_free_low_percentage 10
     setprop persist.device_config.lmkd_native.psi_partial_stall_ms 700
     setprop persist.device_config.lmkd_native.psi_complete_stall_ms 1000
+    exec_background -- /system/bin/sh /sbin/astralis/astralis-init.sh post-fs-data
 
-# Late retry after property services and framework startup have settled.
+# Late stage for extensions that need framework boot completion.
 on property:sys.boot_completed=1
     setprop persist.device_config.lmkd_native.swap_free_low_percentage 10
     setprop persist.device_config.lmkd_native.psi_partial_stall_ms 700
     setprop persist.device_config.lmkd_native.psi_complete_stall_ms 1000
+    exec_background -- /system/bin/sh /sbin/astralis/astralis-init.sh boot-completed
