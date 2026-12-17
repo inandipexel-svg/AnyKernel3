@@ -16,6 +16,17 @@ Android's main init configuration imports `/init.${ro.hardware}.rc`; on
 merlin, `ro.hardware=mt6768`. The stock vendor configuration remains at
 `/vendor/etc/init/hw/init.mt6768.rc` and is not modified or replaced.
 
+## LMKD defaults
+
+At `post-fs-data`, Astralis sets these DeviceConfig properties:
+
+- `swap_free_low_percentage=10`
+- `psi_partial_stall_ms=700`
+- `psi_complete_stall_ms=1000`
+
+It then sets `lmkd.reinit=1` to invoke the ROM's existing LMKD reload action.
+The read-only `ro.lmk.*` defaults are not overwritten.
+
 ## Script stages
 
 Place executable shell scripts in one of these directories:
@@ -44,8 +55,7 @@ duplicate execution during the same boot. Logs use the `AstralisInitD` tag.
   property adjustments that require mounted filesystems.
 - `boot-completed`: framework reports boot completion; use only for late
   adjustments.
-- There is intentionally no shell-script stage at `early-init`. Early
-  property defaults remain native init actions in `init.astralis.rc`.
+- There is intentionally no shell-script stage at `early-init`.
 
 Scripts must be device/kernel-specific and should validate every sysfs node
 before writing. Do not assume a node exists or that a write succeeded.
