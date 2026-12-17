@@ -3,6 +3,19 @@
 This is a ramdisk-native, init-triggered script runner. It does not install
 Magisk modules, modify /system, or keep a resident daemon.
 
+## Init integration
+
+The AnyKernel installer preserves any existing ramdisk
+`/init.mt6768.rc` and appends the Astralis import exactly once:
+
+```rc
+import /init.astralis.rc
+```
+
+Android's main init configuration imports `/init.${ro.hardware}.rc`; on
+merlin, `ro.hardware=mt6768`. The stock vendor configuration remains at
+`/vendor/etc/init/hw/init.mt6768.rc` and is not modified or replaced.
+
 ## Script stages
 
 Place executable shell scripts in one of these directories:
