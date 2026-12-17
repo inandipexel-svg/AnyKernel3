@@ -18,7 +18,8 @@ supported.patchlevels=
 # begin attributes
 attributes() {
 set_perm_recursive 0 0 755 644 $ramdisk/*;
-set_perm_recursive 0 0 750 750 $ramdisk/init* $ramdisk/sbin;
+set_perm 0 0 0644 $ramdisk/init.astralis.rc;
+set_perm_recursive 0 0 750 750 $ramdisk/sbin;
 } # end attributes
 
 
@@ -32,7 +33,7 @@ patch_vbmeta_flag=auto;
 . tools/ak3-core.sh && attributes;
 
 # boot install
-dump_boot; # use split_boot to skip ramdisk unpack, e.g. for devices with init_boot ramdisk
-
-write_boot; # use flash_boot to skip ramdisk repack, e.g. for devices with init_boot ramdisk
+dump_boot;
+append_file init.rc "import /init.astralis.rc" patch/init.rc;
+write_boot;
 ## end boot install
