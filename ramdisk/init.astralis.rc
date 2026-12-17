@@ -1,15 +1,19 @@
-# Astralis LMKD swap watermark overrides.
-# The standard ro.lmk property is an early-boot fallback. It must be set
-# before LMKD reads its initial configuration.
+# Astralis LMKD memory-pressure overrides.
+# Early boot: fallback properties consumed during LMKD initialization.
 on early-init
     setprop ro.lmk.swap_free_low_percentage 10
     setprop ro.lmk.psi_partial_stall_ms 700
     setprop ro.lmk.psi_complete_stall_ms 1000
 
-# DeviceConfig-backed override. post-fs-data applies it before normal app
-# workloads; sys.boot_completed retries it after all property services settle.
+# post-fs-data: DeviceConfig overrides. LMKD reads lmkd_native first,
+# then falls back to ro.lmk.*. Keep the values aligned across both paths.
 on post-fs-data
     setprop persist.device_config.lmkd_native.swap_free_low_percentage 10
+    setprop persist.device_config.lmkd_native.psi_partial_stall_ms 700
+    setprop persist.device_config.lmkd_native.psi_complete_stall_ms 1000
 
+# Late retry after property services and framework startup have settled.
 on property:sys.boot_completed=1
     setprop persist.device_config.lmkd_native.swap_free_low_percentage 10
+    setprop persist.device_config.lmkd_native.psi_partial_stall_ms 700
+    setprop persist.device_config.lmkd_native.psi_complete_stall_ms 1000
