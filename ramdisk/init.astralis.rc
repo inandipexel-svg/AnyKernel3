@@ -3,6 +3,8 @@
 # before LMKD reads its initial configuration.
 on early-init
     setprop ro.lmk.swap_free_low_percentage 10
+    setprop ro.lmk.psi_partial_stall_ms 700
+    setprop ro.lmk.psi_complete_stall_ms 1000
 
 # DeviceConfig-backed override. post-fs-data applies it before normal app
 # workloads; sys.boot_completed retries it after all property services settle.
