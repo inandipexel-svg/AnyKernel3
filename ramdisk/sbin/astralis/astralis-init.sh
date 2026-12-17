@@ -12,7 +12,12 @@ case "$STAGE" in
     *) /system/bin/log -t "$LOG_TAG" "Rejected invalid stage: $STAGE"; exit 2 ;;
 esac
 
-[ -d "$DIR" ] || exit 0
+/system/bin/log -t "$LOG_TAG" "Starting stage: $STAGE"
+
+[ -d "$DIR" ] || {
+    /system/bin/log -t "$LOG_TAG" "Stage directory unavailable: $DIR"
+    exit 0
+}
 
 # /dev is a boot-local tmpfs; mkdir provides an atomic once-per-boot guard.
 LOCK="/dev/.astralis-initd-$STAGE"
