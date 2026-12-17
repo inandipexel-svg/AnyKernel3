@@ -1,0 +1,38 @@
+# Astralis Init.d Mods
+
+This is a ramdisk-native, init-triggered script runner. It does not install
+Magisk modules, modify /system, or keep a resident daemon.
+
+## Script stages
+
+Place executable shell scripts in one of these directories:
+
+- `/sbin/astralis/init.d/post-fs-data/`
+- `/sbin/astralis/init.d/boot-completed/`
+
+Scripts are run in lexical filename order by Android init, as root, through
+`/system/bin/sh`. Use a `.sh` suffix and executable permissions. A failing
+script is logged and does not prevent later scripts from running.
+
+Example header:
+
+```sh
+#!/system/bin/sh
+# Your stage-specific commands here.
+exit 0
+```
+
+The runner accepts only the two declared stages and guards each stage against
+duplicate execution during the same boot. Logs use the `AstralisInitD` tag.
+
+## Timing and safety
+
+- `post-fs-data`: system/data mounts are ready; use for boot-time sysfs or
+  property adjustments that require mounted filesystems.
+- `boot-completed`: framework reports boot completion; use only for late
+  adjustments.
+- There is intentionally no shell-script stage at `early-init`. Early
+  property defaults remain native init actions in `init.astralis.rc`.
+
+Scripts must be device/kernel-specific and should validate every sysfs node
+before writing. Do not assume a node exists or that a write succeeded.
