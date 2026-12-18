@@ -1,7 +1,6 @@
 #!/system/bin/sh
 # Astralis LMKD property reload hook for KernelSU late_start.
 
-MODDIR=${0%/*}
 TAG="Astralis-LMKD"
 LOG="/system/bin/log"
 
