@@ -20,6 +20,53 @@ attributes() {
 set_perm_recursive 0 0 755 644 $ramdisk/*;
 } # end attributes
 
+install_astralis_lmkd_hook() {
+  local hook_src="$patch/astralis-lmkd.sh";
+  local hook_dst="/data/adb/post-fs-data.d/astralis-lmkd.sh";
+
+  # Recovery may not have decrypted/mounted userdata yet.
+  if ! grep -q ' /data ' /proc/mounts; then
+    mount /data 2>/dev/null;
+  fi;
+  if ! grep -q ' /data ' /proc/mounts; then
+    ui_print "WARNING: /data is not mounted; KowSU LMKD hook was not installed.";
+    return 0;
+  fi;
+
+  if [ ! -x /data/adb/ksud ]; then
+    ui_print "WARNING: /data/adb/ksud not found; KowSU LMKD hook was not installed.";
+    return 0;
+  fi;
+
+  if [ -e "$hook_dst" ] && ! grep -q 'Managed by Astralis AnyKernel3' "$hook_dst"; then
+    ui_print "WARNING: existing $hook_dst is not owned by Astralis; leaving it untouched.";
+    return 0;
+  fi;
+
+  mkdir -p /data/adb/post-fs-data.d || {
+    ui_print "WARNING: could not create /data/adb/post-fs-data.d.";
+    return 0;
+  };
+  cp -f "$hook_src" "$hook_dst.tmp" || {
+    ui_print "WARNING: could not copy KowSU LMKD hook.";
+    return 0;
+  };
+  chmod 0755 "$hook_dst.tmp" || {
+    rm -f "$hook_dst.tmp";
+    ui_print "WARNING: could not set KowSU LMKD hook permissions.";
+    return 0;
+  };
+  chown 0:0 "$hook_dst.tmp" 2>/dev/null;
+  mv -f "$hook_dst.tmp" "$hook_dst" || {
+    rm -f "$hook_dst.tmp";
+    ui_print "WARNING: could not activate KowSU LMKD hook.";
+    return 0;
+  };
+
+  ui_print "Installed KowSU post-fs-data LMKD hook.";
+  ui_print "Thresholds apply at boot and self-remove after switching away from Astralis.";
+}
+
 ## boot shell variables
 block=auto;
 is_slot_device=auto;
@@ -32,4 +79,5 @@ patch_vbmeta_flag=auto;
 # boot install
 dump_boot;
 write_boot;
+install_astralis_lmkd_hook;
 ## end boot install
