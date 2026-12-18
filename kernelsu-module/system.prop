@@ -1,0 +1,3 @@
+persist.device_config.lmkd_native.swap_free_low_percentage=10
+persist.device_config.lmkd_native.psi_partial_stall_ms=700
+persist.device_config.lmkd_native.psi_complete_stall_ms=1000
