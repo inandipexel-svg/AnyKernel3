@@ -36,6 +36,6 @@ GETPROP="/system/bin/getprop"
 [ "$("$GETPROP" persist.device_config.lmkd_native.psi_complete_stall_ms 2>/dev/null)" = "1000" ] || exit 1
 
 # Ask the running LMKD instance to reload its properties.
- /system/bin/setprop lmkd.reinit 1 || exit 1
+/system/bin/setprop lmkd.reinit 1 || exit 1
 log -t AstralisLMKD "Applied transient LMKD thresholds: swap=10%, PSI partial=700ms, complete=1000ms"
 exit 0
