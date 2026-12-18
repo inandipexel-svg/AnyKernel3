@@ -1,5 +1,0 @@
-# Astralis hardware init hook for merlin / MT6768.
-# Imported by /system/etc/init/hw/init.rc through init.${ro.hardware}.rc.
-# Keep this file separate from the stock vendor init.mt6768.rc.
-
-import /init.astralis.rc
