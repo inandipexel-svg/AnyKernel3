@@ -1,6 +1,0 @@
-id=astralis_lmkd
-name=Astralis LMKD Configuration
-version=1.0
-versionCode=1
-author=Astralis
-description=Applies Astralis LMKD DeviceConfig thresholds through KernelSU properties.
