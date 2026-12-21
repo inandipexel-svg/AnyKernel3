@@ -20,16 +20,16 @@ attributes() {
 set_perm_recursive 0 0 755 644 $ramdisk/*;
 } # end attributes
 
-install_astralis_lmkd_hook() {
-  local hook_src="$patch/astralis-lmkd.sh";
-  local hook_dst="/data/adb/post-fs-data.d/astralis-lmkd.sh";
+install_aurelis_lmkd_hook() {
+  local hook_src="$patch/aurelis-lmkd.sh";
+  local hook_dst="/data/adb/post-fs-data.d/aurelis-lmkd.sh";
 
   # Recovery may not have decrypted/mounted userdata yet.
   if ! grep -q ' /data ' /proc/mounts; then
     mount /data 2>/dev/null;
   fi;
   if ! grep -q ' /data ' /proc/mounts; then
-    ui_print "WARNING: /data is not mounted; KowSU LMKD hook was not installed.";
+    ui_print "WARNING: /data is not mounted; Aurelis LMKD hook was not installed.";
     return 0;
   fi;
 
@@ -38,8 +38,8 @@ install_astralis_lmkd_hook() {
     return 0;
   fi;
 
-  if [ -e "$hook_dst" ] && ! grep -q 'Managed by Astralis AnyKernel3' "$hook_dst"; then
-    ui_print "WARNING: existing $hook_dst is not owned by Astralis; leaving it untouched.";
+  if [ -e "$hook_dst" ] && ! grep -q 'Managed by Aurelis Nocturn AnyKernel3' "$hook_dst"; then
+    ui_print "WARNING: existing $hook_dst is not owned by Aurelis; leaving it untouched.";
     return 0;
   fi;
 
@@ -48,7 +48,7 @@ install_astralis_lmkd_hook() {
     return 0;
   };
   cp -f "$hook_src" "$hook_dst.tmp" || {
-    ui_print "WARNING: could not copy KowSU LMKD hook.";
+    ui_print "WARNING: could not copy Aurelis LMKD hook.";
     return 0;
   };
   chmod 0755 "$hook_dst.tmp" || {
@@ -63,8 +63,8 @@ install_astralis_lmkd_hook() {
     return 0;
   };
 
-  ui_print "Installed KowSU post-fs-data LMKD hook.";
-  ui_print "Thresholds apply at boot and self-remove after switching away from Astralis.";
+  ui_print "Installed Aurelis LMKD hook.";
+  ui_print "Thresholds apply at boot and the hook self-removes after switching away from Aurelis Nocturn.";
 }
 
 ## boot shell variables
@@ -79,5 +79,6 @@ patch_vbmeta_flag=auto;
 # boot install
 dump_boot;
 write_boot;
-install_astralis_lmkd_hook;
+sh "$patch/aurelis-cleanup.sh";
+install_aurelis_lmkd_hook;
 ## end boot install
