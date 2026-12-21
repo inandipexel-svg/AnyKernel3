@@ -34,7 +34,7 @@ install_aurelis_lmkd_hook() {
   fi;
 
   if [ ! -x /data/adb/ksud ]; then
-    ui_print "WARNING: /data/adb/ksud not found; KowSU LMKD hook was not installed.";
+    ui_print "WARNING: required resetprop backend is unavailable; Aurelis LMKD hook was not installed.";
     return 0;
   fi;
 
@@ -53,13 +53,13 @@ install_aurelis_lmkd_hook() {
   };
   chmod 0755 "$hook_dst.tmp" || {
     rm -f "$hook_dst.tmp";
-    ui_print "WARNING: could not set KowSU LMKD hook permissions.";
+    ui_print "WARNING: could not set Aurelis LMKD hook permissions.";
     return 0;
   };
   chown 0:0 "$hook_dst.tmp" 2>/dev/null;
   mv -f "$hook_dst.tmp" "$hook_dst" || {
     rm -f "$hook_dst.tmp";
-    ui_print "WARNING: could not activate KowSU LMKD hook.";
+    ui_print "WARNING: could not activate Aurelis LMKD hook.";
     return 0;
   };
 
