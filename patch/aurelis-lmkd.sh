@@ -26,16 +26,16 @@ set_lmk_prop() {
     "$KSUD" resetprop -n "$1" "$2"
 }
 
-set_lmk_prop "persist.device_config.lmkd_native.swap_free_low_percentage" "10" || exit 1
-set_lmk_prop "persist.device_config.lmkd_native.psi_partial_stall_ms" "700" || exit 1
+set_lmk_prop "persist.device_config.lmkd_native.swap_free_low_percentage" "0" || exit 1
+set_lmk_prop "persist.device_config.lmkd_native.psi_partial_stall_ms" "1000" || exit 1
 set_lmk_prop "persist.device_config.lmkd_native.psi_complete_stall_ms" "1000" || exit 1
 
 GETPROP="/system/bin/getprop"
-[ "$("$GETPROP" persist.device_config.lmkd_native.swap_free_low_percentage 2>/dev/null)" = "10" ] || exit 1
-[ "$("$GETPROP" persist.device_config.lmkd_native.psi_partial_stall_ms 2>/dev/null)" = "700" ] || exit 1
+[ "$("$GETPROP" persist.device_config.lmkd_native.swap_free_low_percentage 2>/dev/null)" = "0" ] || exit 1
+[ "$("$GETPROP" persist.device_config.lmkd_native.psi_partial_stall_ms 2>/dev/null)" = "1000" ] || exit 1
 [ "$("$GETPROP" persist.device_config.lmkd_native.psi_complete_stall_ms 2>/dev/null)" = "1000" ] || exit 1
 
 # Ask the running LMKD instance to reload its properties.
 /system/bin/setprop lmkd.reinit 1 || exit 1
-log -t AurelisLMKD "Aurelis LMKD hook applied: swap=10%, PSI partial=700ms, complete=1000ms"
+log -t AurelisLMKD "Aurelis LMKD hook applied: swap=0%, PSI partial=1000ms, complete=1000ms"
 exit 0
