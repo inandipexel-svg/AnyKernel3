@@ -24,6 +24,13 @@ emit() {
     ui_print "VAMR: $KEY=$VALUE"
 }
 
+emit_detail() {
+    KEY="$1"
+    VALUE="$2"
+    [ -n "$VALUE" ] || VALUE="unknown"
+    printf '%s=%s\n' "$KEY" "$VALUE" >> "$REPORT"
+}
+
 read_prop() {
     PROP="$1"
     VALUE=""
