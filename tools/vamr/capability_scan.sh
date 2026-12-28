@@ -45,6 +45,10 @@ RELEASE="$(read_prop ro.build.version.release)"
 FINGERPRINT="$(read_prop ro.build.fingerprint)"
 MANUFACTURER="$(read_prop ro.product.manufacturer)"
 DEVICE="$(read_prop ro.product.device)"
+VENDOR_DEVICE="$(read_prop ro.product.vendor.device)"
+VENDOR_PRODUCT_DEVICE="$(read_prop ro.vendor.product.device)"
+BUILD_PRODUCT="$(read_prop ro.build.product)"
+MODEL="$(read_prop ro.product.model)"
 SLOT="$(read_prop ro.boot.slot_suffix)"
 
 emit "SCAN_SCHEMA" "1"
@@ -53,6 +57,10 @@ emit "ANDROID_RELEASE" "$RELEASE"
 emit "BUILD_FINGERPRINT" "$FINGERPRINT"
 emit "MANUFACTURER" "$MANUFACTURER"
 emit "DEVICE" "$DEVICE"
+emit "VENDOR_DEVICE" "$VENDOR_DEVICE"
+emit "VENDOR_PRODUCT_DEVICE" "$VENDOR_PRODUCT_DEVICE"
+emit "BUILD_PRODUCT" "$BUILD_PRODUCT"
+emit "MODEL" "$MODEL"
 emit "SLOT_SUFFIX" "$SLOT"
 
 CGROUP_V1=0
@@ -86,9 +94,9 @@ sort -u "$FILES" -o "$FILES" 2>/dev/null
 while IFS= read -r CONFIG; do
     [ -f "$CONFIG" ] || continue
     CONFIG_COUNT=$((CONFIG_COUNT + 1))
-    emit "CONFIG_FILE_$CONFIG_COUNT" "$CONFIG"
+    emit_detail "CONFIG_FILE_$CONFIG_COUNT" "$CONFIG"
     PROFILE_HINTS="$(grep -E 'CACHED_RECENT|CACHED_ACTIVITY|CACHED_EMPTY|TOP_APP|FOREGROUND|BACKGROUND|JoinCgroup|Controller|Path|freezer' "$CONFIG" 2>/dev/null | head -n 12 | tr '\n' ';')"
-    [ -n "$PROFILE_HINTS" ] && emit "CONFIG_HINTS_$CONFIG_COUNT" "$PROFILE_HINTS"
+    [ -n "$PROFILE_HINTS" ] && emit_detail "CONFIG_HINTS_$CONFIG_COUNT" "$PROFILE_HINTS"
 done < "$FILES"
 emit "CONFIG_FILE_COUNT" "$CONFIG_COUNT"
 
@@ -109,9 +117,9 @@ INIT_COUNT=0
 while IFS= read -r INIT_FILE; do
     [ -f "$INIT_FILE" ] || continue
     INIT_COUNT=$((INIT_COUNT + 1))
-    emit "INIT_FILE_$INIT_COUNT" "$INIT_FILE"
+    emit_detail "INIT_FILE_$INIT_COUNT" "$INIT_FILE"
     INIT_HINTS="$(grep -E 'task_profiles|oom_score_adj|cgroup|freezer|freeze|cached' "$INIT_FILE" 2>/dev/null | head -n 8 | tr '\n' ';')"
-    [ -n "$INIT_HINTS" ] && emit "INIT_HINTS_$INIT_COUNT" "$INIT_HINTS"
+    [ -n "$INIT_HINTS" ] && emit_detail "INIT_HINTS_$INIT_COUNT" "$INIT_HINTS"
 done < "$INIT_FILES"
 emit "INIT_FILE_COUNT" "$INIT_COUNT"
 
