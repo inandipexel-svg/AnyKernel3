@@ -58,6 +58,7 @@ emit "SLOT_SUFFIX" "$SLOT"
 CGROUP_V1=0
 CGROUP_V2=0
 CGROUP_CONTROLLERS=""
+CGROUP_MOUNTS="$(grep -E '[[:space:]]cgroup2?[[:space:]]' /proc/mounts 2>/dev/null | tr '\n' ';')"
 [ -r /sys/fs/cgroup/cgroup.controllers ] && CGROUP_V2=1
 grep -q '[[:space:]]cgroup[[:space:]]' /proc/mounts 2>/dev/null && CGROUP_V1=1
 grep -q '[[:space:]]cgroup2[[:space:]]' /proc/mounts 2>/dev/null && CGROUP_V2=1
@@ -65,6 +66,7 @@ grep -q '[[:space:]]cgroup2[[:space:]]' /proc/mounts 2>/dev/null && CGROUP_V2=1
 emit "CGROUP_V1_MOUNTED" "$CGROUP_V1"
 emit "CGROUP_V2_MOUNTED" "$CGROUP_V2"
 emit "CGROUP_V2_CONTROLLERS" "$CGROUP_CONTROLLERS"
+emit "CGROUP_MOUNTS" "$CGROUP_MOUNTS"
 
 FREEZER_V1=0
 FREEZER_V2=0
@@ -78,7 +80,7 @@ emit "FREEZER_V2_VISIBLE" "$FREEZER_V2"
 CONFIG_COUNT=0
 for ROOT in /system/etc /system_root/system/etc /vendor/etc /product/etc /system_ext/etc /odm/etc /apex; do
     [ -d "$ROOT" ] || continue
-    find "$ROOT" -type f \( -name 'task_profiles*.json' -o -name 'cgroups*.json' \) -print 2>/dev/null >> "$FILES"
+    find "$ROOT" \( -type f -o -type l \) \( -name 'task_profiles*.json' -o -name 'cgroups*.json' \) -print 2>/dev/null >> "$FILES"
 done
 sort -u "$FILES" -o "$FILES" 2>/dev/null
 while IFS= read -r CONFIG; do
@@ -96,7 +98,7 @@ for ROOT in / /system/etc/init /system_root/system/etc/init /vendor/etc/init /pr
     [ -d "$ROOT" ] || continue
     if [ "$ROOT" = "/" ]; then
         for INIT_FILE in /init.rc /init.*.rc; do
-            [ -f "$INIT_FILE" ] && printf '%s\\n' "$INIT_FILE" >> "$INIT_FILES"
+            [ -f "$INIT_FILE" ] && printf '%s\n' "$INIT_FILE" >> "$INIT_FILES"
         done
     else
         find "$ROOT" -type f -name '*.rc' -print 2>/dev/null >> "$INIT_FILES"
@@ -108,6 +110,8 @@ while IFS= read -r INIT_FILE; do
     [ -f "$INIT_FILE" ] || continue
     INIT_COUNT=$((INIT_COUNT + 1))
     emit "INIT_FILE_$INIT_COUNT" "$INIT_FILE"
+    INIT_HINTS="$(grep -E 'task_profiles|oom_score_adj|cgroup|freezer|freeze|cached' "$INIT_FILE" 2>/dev/null | head -n 8 | tr '\n' ';')"
+    [ -n "$INIT_HINTS" ] && emit "INIT_HINTS_$INIT_COUNT" "$INIT_HINTS"
 done < "$INIT_FILES"
 emit "INIT_FILE_COUNT" "$INIT_COUNT"
 
