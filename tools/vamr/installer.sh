@@ -2,7 +2,7 @@
 # VAMR installer entry point. Mutating stages are intentionally gated until
 # the Android/OEM adapters and transactional restore logic are validated.
 
-SCRIPT_DIR="$(CDPATH= cd -- "$(dirname -- "$0")" 2>/dev/null && pwd)"
+SCRIPT_DIR="$(dirname "$0")"
 [ -n "$SCRIPT_DIR" ] || exit 0
 
 case "${1:-preflight}" in
