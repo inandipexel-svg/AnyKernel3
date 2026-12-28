@@ -31,10 +31,24 @@ emit_detail() {
     printf '%s=%s\n' "$KEY" "$VALUE" >> "$REPORT"
 }
 
+BOOTED_ANDROID=0
+if ps -A 2>/dev/null | grep -q '[z]ygote'; then
+    BOOTED_ANDROID=1
+elif ps 2>/dev/null | grep -q '[z]ygote'; then
+    BOOTED_ANDROID=1
+fi
+if [ "$BOOTED_ANDROID" = "1" ]; then
+    OBSERVATION_CONTEXT="booted-android"
+else
+    OBSERVATION_CONTEXT="recovery-or-installer"
+fi
+emit "OBSERVATION_CONTEXT" "$OBSERVATION_CONTEXT"
+emit "BOOTED_ANDROID_DETECTED" "$BOOTED_ANDROID"
+
 read_prop() {
     PROP="$1"
     VALUE=""
-    if command -v getprop >/dev/null 2>&1; then
+    if [ "$BOOTED_ANDROID" = "1" ] && command -v getprop >/dev/null 2>&1; then
         VALUE="$(getprop "$PROP" 2>/dev/null)"
     fi
     if [ -z "$VALUE" ]; then
@@ -57,6 +71,9 @@ VENDOR_PRODUCT_DEVICE="$(read_prop ro.vendor.product.device)"
 BUILD_PRODUCT="$(read_prop ro.build.product)"
 MODEL="$(read_prop ro.product.model)"
 SLOT="$(read_prop ro.boot.slot_suffix)"
+if [ -z "$SLOT" ]; then
+    SLOT="$(sed -n 's/.*androidboot.slot_suffix=\\([^ ]*\\).*/\\1/p' /proc/cmdline 2>/dev/null)"
+fi
 
 emit "SCAN_SCHEMA" "1"
 emit "ANDROID_API" "$API"
@@ -78,10 +95,10 @@ CGROUP_MOUNTS="$(grep -E '[[:space:]]cgroup2?[[:space:]]' /proc/mounts 2>/dev/nu
 grep -q '[[:space:]]cgroup[[:space:]]' /proc/mounts 2>/dev/null && CGROUP_V1=1
 grep -q '[[:space:]]cgroup2[[:space:]]' /proc/mounts 2>/dev/null && CGROUP_V2=1
 [ -r /sys/fs/cgroup/cgroup.controllers ] && CGROUP_CONTROLLERS="$(tr '\n' ' ' < /sys/fs/cgroup/cgroup.controllers 2>/dev/null)"
-emit "CGROUP_V1_MOUNTED" "$CGROUP_V1"
-emit "CGROUP_V2_MOUNTED" "$CGROUP_V2"
-emit "CGROUP_V2_CONTROLLERS" "$CGROUP_CONTROLLERS"
-emit "CGROUP_MOUNTS" "$CGROUP_MOUNTS"
+emit "INSTALL_ENV_CGROUP_V1_MOUNTED" "$CGROUP_V1"
+emit "INSTALL_ENV_CGROUP_V2_MOUNTED" "$CGROUP_V2"
+emit "INSTALL_ENV_CGROUP_V2_CONTROLLERS" "$CGROUP_CONTROLLERS"
+emit "INSTALL_ENV_CGROUP_MOUNTS" "$CGROUP_MOUNTS"
 
 FREEZER_V1=0
 FREEZER_V2=0
@@ -89,8 +106,8 @@ grep '[[:space:]]cgroup[[:space:]]' /proc/mounts 2>/dev/null | grep -q 'freezer'
 if [ -d /sys/fs/cgroup ]; then
     find /sys/fs/cgroup -maxdepth 4 -name cgroup.freeze -print 2>/dev/null | grep -q . && FREEZER_V2=1
 fi
-emit "FREEZER_V1_VISIBLE" "$FREEZER_V1"
-emit "FREEZER_V2_VISIBLE" "$FREEZER_V2"
+emit "INSTALL_ENV_FREEZER_V1_VISIBLE" "$FREEZER_V1"
+emit "INSTALL_ENV_FREEZER_V2_VISIBLE" "$FREEZER_V2"
 
 CONFIG_COUNT=0
 for ROOT in /system/etc /system_root/system/etc /vendor/etc /product/etc /system_ext/etc /odm/etc /apex; do
@@ -142,7 +159,7 @@ if command -v getenforce >/dev/null 2>&1; then
 elif [ -r /sys/fs/selinux/enforce ]; then
     [ "$(cat /sys/fs/selinux/enforce 2>/dev/null)" = "1" ] && SELINUX="Enforcing" || SELINUX="Permissive"
 fi
-emit "SELINUX_MODE" "$SELINUX"
+emit "INSTALL_ENV_SELINUX_MODE" "$SELINUX"
 
 for MOUNTPOINT in /system /system_root /vendor /product /system_ext /odm /apex /data; do
     if grep -q "[[:space:]]$MOUNTPOINT[[:space:]]" /proc/mounts 2>/dev/null; then
