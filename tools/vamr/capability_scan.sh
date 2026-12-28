@@ -6,9 +6,9 @@ AKHOME="${AKHOME:-/tmp/anykernel}"
 WORK="$AKHOME/vamr"
 REPORT="$WORK/capabilities.txt"
 FILES="$WORK/config-files.txt"
-mkdir -p "$WORK" 2>/dev/null || exit 0
-: > "$REPORT" || exit 0
-: > "$FILES" || exit 0
+mkdir -p "$WORK" 2>/dev/null || exit 1
+: > "$REPORT" || exit 1
+: > "$FILES" || exit 1
 
 ui_print() {
     [ -n "$OUTFD" ] || return 0
