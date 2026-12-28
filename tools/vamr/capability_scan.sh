@@ -33,7 +33,7 @@ read_prop() {
     if [ -z "$VALUE" ]; then
         for PROPFILE in /system/build.prop /system_root/system/build.prop /vendor/build.prop /product/build.prop /system_ext/build.prop /odm/build.prop /default.prop; do
             [ -r "$PROPFILE" ] || continue
-            VALUE="$(sed -n "s/^$PROP=//p" "$PROPFILE" 2>/dev/null | tail -n 1)"
+            VALUE="$(grep -F "$PROP=" "$PROPFILE" 2>/dev/null | tail -n 1 | cut -d= -f2-)"
             [ -n "$VALUE" ] && break
         done
     fi
@@ -69,7 +69,9 @@ emit "CGROUP_V2_CONTROLLERS" "$CGROUP_CONTROLLERS"
 FREEZER_V1=0
 FREEZER_V2=0
 grep '[[:space:]]cgroup[[:space:]]' /proc/mounts 2>/dev/null | grep -q 'freezer' && FREEZER_V1=1
-[ -e /sys/fs/cgroup/cgroup.freeze ] && FREEZER_V2=1
+if [ -d /sys/fs/cgroup ]; then
+    find /sys/fs/cgroup -maxdepth 4 -name cgroup.freeze -print 2>/dev/null | grep -q . && FREEZER_V2=1
+fi
 emit "FREEZER_V1_VISIBLE" "$FREEZER_V1"
 emit "FREEZER_V2_VISIBLE" "$FREEZER_V2"
 
@@ -123,7 +125,7 @@ elif [ -r /sys/fs/selinux/enforce ]; then
 fi
 emit "SELINUX_MODE" "$SELINUX"
 
-for MOUNTPOINT in /system /vendor /product /system_ext /odm /apex /data; do
+for MOUNTPOINT in /system /system_root /vendor /product /system_ext /odm /apex /data; do
     if grep -q "[[:space:]]$MOUNTPOINT[[:space:]]" /proc/mounts 2>/dev/null; then
         emit "MOUNT_$MOUNTPOINT" "mounted"
     else
