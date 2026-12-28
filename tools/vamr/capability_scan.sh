@@ -72,7 +72,7 @@ BUILD_PRODUCT="$(read_prop ro.build.product)"
 MODEL="$(read_prop ro.product.model)"
 SLOT="$(read_prop ro.boot.slot_suffix)"
 if [ -z "$SLOT" ]; then
-    SLOT="$(sed -n 's/.*androidboot.slot_suffix=\\([^ ]*\\).*/\\1/p' /proc/cmdline 2>/dev/null)"
+    SLOT="$(grep -o 'androidboot.slot_suffix=[^ ]*' /proc/cmdline 2>/dev/null | cut -d= -f2)"
 fi
 
 emit "SCAN_SCHEMA" "1"
