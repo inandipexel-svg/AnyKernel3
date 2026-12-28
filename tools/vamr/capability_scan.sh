@@ -1,0 +1,117 @@
+#!/sbin/sh
+# VAMR capability inventory for AnyKernel3.
+# Read-only: this stage must never modify Android partitions or persistent state.
+
+AKHOME="${AKHOME:-/tmp/anykernel}"
+WORK="$AKHOME/vamr"
+REPORT="$WORK/capabilities.txt"
+FILES="$WORK/config-files.txt"
+mkdir -p "$WORK" 2>/dev/null || exit 0
+: > "$REPORT" || exit 0
+: > "$FILES" || exit 0
+
+ui_print() {
+    [ -n "$OUTFD" ] || return 0
+    [ -e "/proc/self/fd/$OUTFD" ] || return 0
+    printf 'ui_print %s\nui_print\n' "$*" >> "/proc/self/fd/$OUTFD"
+}
+
+emit() {
+    KEY="$1"
+    VALUE="$2"
+    [ -n "$VALUE" ] || VALUE="unknown"
+    printf '%s=%s\n' "$KEY" "$VALUE" >> "$REPORT"
+    ui_print "VAMR: $KEY=$VALUE"
+}
+
+read_prop() {
+    PROP="$1"
+    VALUE=""
+    if command -v getprop >/dev/null 2>&1; then
+        VALUE="$(getprop "$PROP" 2>/dev/null)"
+    fi
+    if [ -z "$VALUE" ]; then
+        for PROPFILE in /system/build.prop /system_root/system/build.prop /vendor/build.prop /product/build.prop /system_ext/build.prop /odm/build.prop /default.prop; do
+            [ -r "$PROPFILE" ] || continue
+            VALUE="$(sed -n "s/^$PROP=//p" "$PROPFILE" 2>/dev/null | tail -n 1)"
+            [ -n "$VALUE" ] && break
+        done
+    fi
+    printf '%s' "$VALUE"
+}
+
+API="$(read_prop ro.build.version.sdk)"
+RELEASE="$(read_prop ro.build.version.release)"
+FINGERPRINT="$(read_prop ro.build.fingerprint)"
+MANUFACTURER="$(read_prop ro.product.manufacturer)"
+DEVICE="$(read_prop ro.product.device)"
+SLOT="$(read_prop ro.boot.slot_suffix)"
+
+emit "SCAN_SCHEMA" "1"
+emit "ANDROID_API" "$API"
+emit "ANDROID_RELEASE" "$RELEASE"
+emit "BUILD_FINGERPRINT" "$FINGERPRINT"
+emit "MANUFACTURER" "$MANUFACTURER"
+emit "DEVICE" "$DEVICE"
+emit "SLOT_SUFFIX" "$SLOT"
+
+CGROUP_V1=0
+CGROUP_V2=0
+CGROUP_CONTROLLERS=""
+[ -r /sys/fs/cgroup/cgroup.controllers ] && CGROUP_V2=1
+grep -q '[[:space:]]cgroup[[:space:]]' /proc/mounts 2>/dev/null && CGROUP_V1=1
+grep -q '[[:space:]]cgroup2[[:space:]]' /proc/mounts 2>/dev/null && CGROUP_V2=1
+[ -r /sys/fs/cgroup/cgroup.controllers ] && CGROUP_CONTROLLERS="$(tr '\n' ' ' < /sys/fs/cgroup/cgroup.controllers 2>/dev/null)"
+emit "CGROUP_V1_MOUNTED" "$CGROUP_V1"
+emit "CGROUP_V2_MOUNTED" "$CGROUP_V2"
+emit "CGROUP_V2_CONTROLLERS" "$CGROUP_CONTROLLERS"
+
+FREEZER_V1=0
+FREEZER_V2=0
+grep '[[:space:]]cgroup[[:space:]]' /proc/mounts 2>/dev/null | grep -q 'freezer' && FREEZER_V1=1
+[ -e /sys/fs/cgroup/cgroup.freeze ] && FREEZER_V2=1
+emit "FREEZER_V1_VISIBLE" "$FREEZER_V1"
+emit "FREEZER_V2_VISIBLE" "$FREEZER_V2"
+
+CONFIG_COUNT=0
+for ROOT in /system/etc /system_root/system/etc /vendor/etc /product/etc /system_ext/etc /odm/etc /apex; do
+    [ -d "$ROOT" ] || continue
+    find "$ROOT" -type f \( -name 'task_profiles*.json' -o -name 'cgroups*.json' \) -print 2>/dev/null >> "$FILES"
+done
+sort -u "$FILES" -o "$FILES" 2>/dev/null
+while IFS= read -r CONFIG; do
+    [ -f "$CONFIG" ] || continue
+    CONFIG_COUNT=$((CONFIG_COUNT + 1))
+    emit "CONFIG_FILE_$CONFIG_COUNT" "$CONFIG"
+    PROFILE_HINTS="$(grep -E 'CACHED_RECENT|CACHED_ACTIVITY|CACHED_EMPTY|TOP_APP|FOREGROUND|BACKGROUND|JoinCgroup|Controller|Path|freezer' "$CONFIG" 2>/dev/null | head -n 12 | tr '\n' ';')"
+    [ -n "$PROFILE_HINTS" ] && emit "CONFIG_HINTS_$CONFIG_COUNT" "$PROFILE_HINTS"
+done < "$FILES"
+emit "CONFIG_FILE_COUNT" "$CONFIG_COUNT"
+
+ROOT_MANAGER="none"
+[ -x /data/adb/ksud ] && ROOT_MANAGER="kernelsu-compatible"
+[ -d /data/adb/magisk ] && ROOT_MANAGER="magisk"
+[ -d /data/adb/modules ] && [ "$ROOT_MANAGER" = "none" ] && ROOT_MANAGER="modules-directory-present"
+[ -d /data/adb/ksu ] && [ "$ROOT_MANAGER" = "none" ] && ROOT_MANAGER="ksu-directory-present"
+emit "ROOT_MANAGER_HINT" "$ROOT_MANAGER"
+
+SELINUX="unknown"
+if command -v getenforce >/dev/null 2>&1; then
+    SELINUX="$(getenforce 2>/dev/null)"
+elif [ -r /sys/fs/selinux/enforce ]; then
+    [ "$(cat /sys/fs/selinux/enforce 2>/dev/null)" = "1" ] && SELINUX="Enforcing" || SELINUX="Permissive"
+fi
+emit "SELINUX_MODE" "$SELINUX"
+
+for MOUNTPOINT in /system /vendor /product /system_ext /odm /apex /data; do
+    if grep -q "[[:space:]]$MOUNTPOINT[[:space:]]" /proc/mounts 2>/dev/null; then
+        emit "MOUNT_$MOUNTPOINT" "mounted"
+    else
+        emit "MOUNT_$MOUNTPOINT" "not-mounted"
+    fi
+done
+
+emit "PATCHER_MODE" "inventory-only"
+ui_print "VAMR: capability inventory saved to $REPORT"
+ui_print "VAMR: no Android configuration was modified."
+exit 0
