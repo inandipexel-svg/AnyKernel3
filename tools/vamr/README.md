@@ -24,6 +24,8 @@ preserve this temporary inventory for inspection.
 /product, /data/adb, init files, task profile JSON, cgroup configuration,
 SELinux policy, or persistent module directories.
 
+See [AUDIT.md](AUDIT.md) for the repository execution-flow audit, current module/hook constraints, historical init experiment, and the full patcher safety requirements.
+
 ## Why this is separate from AnyKernel core
 
 Do not modify `tools/ak3-core.sh`; it is upstream AnyKernel3 infrastructure.
