@@ -88,12 +88,32 @@ while IFS= read -r CONFIG; do
 done < "$FILES"
 emit "CONFIG_FILE_COUNT" "$CONFIG_COUNT"
 
-ROOT_MANAGER="none"
-[ -x /data/adb/ksud ] && ROOT_MANAGER="kernelsu-compatible"
-[ -d /data/adb/magisk ] && ROOT_MANAGER="magisk"
-[ -d /data/adb/modules ] && [ "$ROOT_MANAGER" = "none" ] && ROOT_MANAGER="modules-directory-present"
-[ -d /data/adb/ksu ] && [ "$ROOT_MANAGER" = "none" ] && ROOT_MANAGER="ksu-directory-present"
-emit "ROOT_MANAGER_HINT" "$ROOT_MANAGER"
+INIT_FILES="$WORK/init-files.txt"
+: > "$INIT_FILES"
+for ROOT in / /system/etc/init /system_root/system/etc/init /vendor/etc/init /product/etc/init /system_ext/etc/init /odm/etc/init; do
+    [ -d "$ROOT" ] || continue
+    if [ "$ROOT" = "/" ]; then
+        for INIT_FILE in /init.rc /init.*.rc; do
+            [ -f "$INIT_FILE" ] && printf '%s\\n' "$INIT_FILE" >> "$INIT_FILES"
+        done
+    else
+        find "$ROOT" -type f -name '*.rc' -print 2>/dev/null >> "$INIT_FILES"
+    fi
+done
+sort -u "$INIT_FILES" -o "$INIT_FILES" 2>/dev/null
+INIT_COUNT=0
+while IFS= read -r INIT_FILE; do
+    [ -f "$INIT_FILE" ] || continue
+    INIT_COUNT=$((INIT_COUNT + 1))
+    emit "INIT_FILE_$INIT_COUNT" "$INIT_FILE"
+done < "$INIT_FILES"
+emit "INIT_FILE_COUNT" "$INIT_COUNT"
+
+emit "KSU_DAEMON_PRESENT" "$([ -x /data/adb/ksud ] && echo 1 || echo 0)"
+emit "MAGISK_DIRECTORY_PRESENT" "$([ -d /data/adb/magisk ] && echo 1 || echo 0)"
+emit "MAGISK_MODULES_DIRECTORY_PRESENT" "$([ -d /data/adb/modules ] && echo 1 || echo 0)"
+emit "KSU_DIRECTORY_PRESENT" "$([ -d /data/adb/ksu ] && echo 1 || echo 0)"
+emit "APATCH_DIRECTORY_PRESENT" "$([ -d /data/adb/ap ] && echo 1 || echo 0)"
 
 SELINUX="unknown"
 if command -v getenforce >/dev/null 2>&1; then
