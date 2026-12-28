@@ -9,8 +9,13 @@ before boot-image repacking. It inventories the live installation environment:
 
 - Android API level, release, build fingerprint and device properties.
 - Mounted system/vendor/product/system_ext/odm/apex/data partitions.
-- cgroup v1/v2 visibility and exposed v2 controllers.
-- freezer interfaces visible from the current environment.
+- cgroup v1/v2 visibility and exposed v2 controllers in the installation environment.
+- freezer interfaces visible in that environment.
+
+When running from recovery, cgroup/freezer/SELinux observations describe the
+recovery environment, not the target Android boot. Target ROM configuration is
+inventoried separately from its mounted files. The scanner detects whether it
+is running under Android's zygote before trusting runtime properties.
 - discovered task_profiles and cgroups JSON configuration files.
 - discovered init rc files that may import or apply profiles.
 - root-manager and SELinux availability hints.
