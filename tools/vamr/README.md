@@ -12,13 +12,16 @@ before boot-image repacking. It inventories the live installation environment:
 - cgroup v1/v2 visibility and exposed v2 controllers.
 - freezer interfaces visible from the current environment.
 - discovered task_profiles and cgroups JSON configuration files.
+- discovered init rc files that may import or apply profiles.
 - root-manager and SELinux availability hints.
 
 The inventory is written below the temporary AnyKernel working directory
 (`$AKHOME/vamr/capabilities.txt`) and is also reported through the recovery UI.
+When the package is flashed in `-debugging` mode, AnyKernel's debug archive can
+preserve this temporary inventory for inspection.
 
 **This stage is strictly read-only.** It does not write to /system, /vendor,
-/ product, /data/adb, init files, task profile JSON, cgroup configuration,
+/product, /data/adb, init files, task profile JSON, cgroup configuration,
 SELinux policy, or persistent module directories.
 
 ## Why this is separate from AnyKernel core
