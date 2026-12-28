@@ -15,6 +15,8 @@ Branch: `Astralis`
 
 The VAMR inventory is placed after AnyKernel environment setup and before boot-image modification. It is read-only and does not change the flash sequence.
 
+The scanner distinguishes a booted Android environment from recovery by checking for zygote. In recovery, cgroup/freezer/SELinux observations are explicitly labeled as installation-environment observations; they must not be treated as proof of the target ROM's runtime mounts or policy. Android properties are read from the mounted target build.prop files in recovery rather than trusting recovery's own getprop values.
+
 ## Important existing behavior and constraints
 
 ### AnyKernel core
