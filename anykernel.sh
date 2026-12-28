@@ -76,18 +76,6 @@ patch_vbmeta_flag=auto;
 # import functions/variables and setup patching - see for reference (DO NOT REMOVE)
 . tools/ak3-core.sh && attributes;
 
-# VAMR platform discovery is read-only and must not block kernel flashing.
-run_vamr_preflight() {
-  local vamr_installer="$bin/vamr/installer.sh";
-  if [ -f "$vamr_installer" ]; then
-    sh "$vamr_installer" preflight || ui_print "WARNING: VAMR capability inventory failed; kernel installation will continue.";
-  else
-    ui_print "WARNING: VAMR installer component is missing; kernel installation will continue.";
-  fi;
-}
-
-# boot install
-run_vamr_preflight;
 dump_boot;
 write_boot;
 sh "$patch/aurelis-cleanup.sh";
