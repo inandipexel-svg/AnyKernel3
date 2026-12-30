@@ -47,7 +47,9 @@ install_athena_init_service() {
   chown 0:0 "$ramdisk/init.athena.rc" 2>/dev/null;
   chmod 0644 "$ramdisk/init.athena.rc" || abort "Could not set ATHENA init service permissions.";
   if ! grep -Eq '^[[:space:]]*import[[:space:]]+/init\.athena\.rc([[:space:]]|$)' "$init_rc"; then
-    printf '\nimport /init.athena.rc\n' >> "$init_rc" || abort "Could not register ATHENA init import.";
+    local init_tmp="$init_rc.athena.tmp";
+    { printf 'import /init.athena.rc\n\n'; cat "$init_rc"; } > "$init_tmp" || abort "Could not prepare ATHENA init import.";
+    mv -f "$init_tmp" "$init_rc" || abort "Could not register ATHENA init import.";
   fi;
   ui_print "Registered ATHENA daemon with Android init.";
   ui_print "Android init will supervise and restart the independent daemon.";
