@@ -35,15 +35,17 @@ install_athena_init_service() {
   local init_rc="$ramdisk/init.rc";
   local service_rc="$patch/init.athena.rc";
 
-  if [ ! -x "$daemon" ]; then
-    ui_print "ATHENA daemon binary is not installed at $daemon.";
-    ui_print "Kernel will be installed without registering the ATHENA init service.";
-    return 0;
+  if ! grep -q ' /data ' /proc/mounts; then
+    mount /data 2>/dev/null;
   fi;
+  grep -q ' /data ' /proc/mounts || abort "Cannot register ATHENA: /data is not mounted.";
+  [ -x "$daemon" ] || abort "Install the separate ATHENA daemon binary at $daemon before flashing this package.";
   [ -f "$init_rc" ] || abort "Cannot register ATHENA: ramdisk init.rc was not found.";
   [ -f "$service_rc" ] || abort "Cannot register ATHENA: init.athena.rc is missing.";
 
   cp -f "$service_rc" "$ramdisk/init.athena.rc" || abort "Could not add ATHENA init service.";
+  chown 0:0 "$ramdisk/init.athena.rc" 2>/dev/null;
+  chmod 0644 "$ramdisk/init.athena.rc" || abort "Could not set ATHENA init service permissions.";
   if ! grep -Eq '^[[:space:]]*import[[:space:]]+/init\.athena\.rc([[:space:]]|$)' "$init_rc"; then
     printf '\nimport /init.athena.rc\n' >> "$init_rc" || abort "Could not register ATHENA init import.";
   fi;
