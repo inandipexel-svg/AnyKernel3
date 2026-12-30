@@ -5,10 +5,16 @@
 This repository branch provides the flashable AnyKernel3 packaging layer for the ATHENA REBORN kernel. It retains the upstream AnyKernel3 installation engine and its licensing/attribution; project-specific behavior is kept in the device installer and patch scripts.
 
 **Scope**
-- Package and flash the supplied kernel image using AnyKernel3.
-- Apply only the ramdisk and device-side operations explicitly defined by this branch.
-- Keep the ATHENA kernel and native daemon as separate deliverables: **this AnyKernel3 package does not embed or install `athenad`**.
-- Preserve the existing Aurelis Nocturn kernel-release compatibility check used by the legacy LMKD hook. That hook remains separately identified as an Aurelis compatibility component; it is not the ATHENA daemon.
+- Package and flash the supplied ATHENA kernel image using the upstream AnyKernel3 engine.
+- Keep the native `athenad` executable independent: it is built and installed as a separate artifact, never embedded in this ZIP or in KernelSU.
+- During flashing, require the independently installed executable at `/data/adb/athena/athenad`, then add `init.athena.rc` to the boot ramdisk and import it from the root `init.rc`.
+- Android init starts the daemon in `late_start` under the `su` SELinux domain and supervises/restarts it if it exits.
+- Remove only explicitly owned legacy Aurelis/Astralis LMKD hook scripts. ATHENA does not install or modify those legacy LMKD properties.
+
+**Installation order**
+1. Build and extract the separate `ATHENA-daemon` artifact.
+2. Install `athenad` with the included `install-athena-daemon.sh` script.
+3. Flash the matching ATHENA REBORN AnyKernel3 ZIP. The installer aborts if the daemon is missing or the ramdisk init integration cannot be applied.
 
 The upstream AnyKernel3 reference documentation follows.
 
