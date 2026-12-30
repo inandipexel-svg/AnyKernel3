@@ -20,52 +20,6 @@ attributes() {
 set_perm_recursive 0 0 755 644 $ramdisk/*;
 } # end attributes
 
-install_aurelis_lmkd_hook() {
-  local hook_src="$patch/aurelis-lmkd.sh";
-  local hook_dst="/data/adb/post-fs-data.d/aurelis-lmkd.sh";
-
-  # Recovery may not have decrypted/mounted userdata yet.
-  if ! grep -q ' /data ' /proc/mounts; then
-    mount /data 2>/dev/null;
-  fi;
-  if ! grep -q ' /data ' /proc/mounts; then
-    ui_print "ATHENA REBORN: /data is not mounted; legacy Aurelis LMKD hook was not installed.";
-    return 0;
-  fi;
-
-  if [ ! -x /data/adb/ksud ]; then
-    ui_print "ATHENA REBORN: resetprop backend unavailable; legacy Aurelis LMKD hook was not installed.";
-    return 0;
-  fi;
-
-  if [ -e "$hook_dst" ] && ! grep -q 'Managed by Aurelis Nocturn AnyKernel3' "$hook_dst"; then
-    ui_print "WARNING: existing $hook_dst is not owned by Aurelis; leaving it untouched.";
-    return 0;
-  fi;
-
-  mkdir -p /data/adb/post-fs-data.d || {
-    ui_print "WARNING: could not create /data/adb/post-fs-data.d.";
-    return 0;
-  };
-  cp -f "$hook_src" "$hook_dst.tmp" || {
-    ui_print "WARNING: could not copy Aurelis LMKD hook.";
-    return 0;
-  };
-  chmod 0755 "$hook_dst.tmp" || {
-    rm -f "$hook_dst.tmp";
-    ui_print "WARNING: could not set Aurelis LMKD hook permissions.";
-    return 0;
-  };
-  chown 0:0 "$hook_dst.tmp" 2>/dev/null;
-  mv -f "$hook_dst.tmp" "$hook_dst" || {
-    rm -f "$hook_dst.tmp";
-    ui_print "WARNING: could not activate Aurelis LMKD hook.";
-    return 0;
-  };
-
-  ui_print "ATHENA REBORN: installed the legacy Aurelis LMKD compatibility hook.";
-  ui_print "The compatibility hook applies at boot and self-removes when the kernel is no longer Aurelis Nocturn.";
-}
 
 ## boot shell variables
 block=auto;
@@ -76,8 +30,29 @@ patch_vbmeta_flag=auto;
 # import functions/variables and setup patching - see for reference (DO NOT REMOVE)
 . tools/ak3-core.sh && attributes;
 
+install_athena_init_service() {
+  local daemon="/data/adb/athena/athenad";
+  local init_rc="$ramdisk/init.rc";
+  local service_rc="$patch/init.athena.rc";
+
+  if [ ! -x "$daemon" ]; then
+    ui_print "ATHENA daemon binary is not installed at $daemon.";
+    ui_print "Kernel will be installed without registering the ATHENA init service.";
+    return 0;
+  fi;
+  [ -f "$init_rc" ] || abort "Cannot register ATHENA: ramdisk init.rc was not found.";
+  [ -f "$service_rc" ] || abort "Cannot register ATHENA: init.athena.rc is missing.";
+
+  cp -f "$service_rc" "$ramdisk/init.athena.rc" || abort "Could not add ATHENA init service.";
+  if ! grep -Eq '^[[:space:]]*import[[:space:]]+/init\.athena\.rc([[:space:]]|$)' "$init_rc"; then
+    printf '\nimport /init.athena.rc\n' >> "$init_rc" || abort "Could not register ATHENA init import.";
+  fi;
+  ui_print "Registered ATHENA daemon with Android init.";
+  ui_print "Android init will supervise and restart the independent daemon.";
+}
+
 dump_boot;
+install_athena_init_service;
 write_boot;
-sh "$patch/aurelis-cleanup.sh";
-install_aurelis_lmkd_hook;
+sh "$patch/athena-cleanup.sh";
 ## end boot install
