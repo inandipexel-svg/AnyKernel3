@@ -1,3 +1,19 @@
+# ATHENA REBORN — AnyKernel3
+
+**Device packaging branch for ATHENA REBORN on Redmi Note 9 (merlin / MT6768).**
+
+This repository branch provides the flashable AnyKernel3 packaging layer for the ATHENA REBORN kernel. It retains the upstream AnyKernel3 installation engine and its licensing/attribution; project-specific behavior is kept in the device installer and patch scripts.
+
+**Scope**
+- Package and flash the supplied kernel image using AnyKernel3.
+- Apply only the ramdisk and device-side operations explicitly defined by this branch.
+- Keep the ATHENA kernel and native daemon as separate deliverables: **this AnyKernel3 package does not embed or install `athenad`**.
+- Preserve the existing Aurelis Nocturn kernel-release compatibility check used by the legacy LMKD hook. That hook remains separately identified as an Aurelis compatibility component; it is not the ATHENA daemon.
+
+The upstream AnyKernel3 reference documentation follows.
+
+---
+
 ----------------------------------------------------------------------------------
 AnyKernel3 - Flashable Zip Template for Kernel Releases with Ramdisk Modifications
 ----------------------------------------------------------------------------------

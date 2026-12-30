@@ -29,12 +29,12 @@ install_aurelis_lmkd_hook() {
     mount /data 2>/dev/null;
   fi;
   if ! grep -q ' /data ' /proc/mounts; then
-    ui_print "WARNING: /data is not mounted; Aurelis LMKD hook was not installed.";
+    ui_print "ATHENA REBORN: /data is not mounted; legacy Aurelis LMKD hook was not installed.";
     return 0;
   fi;
 
   if [ ! -x /data/adb/ksud ]; then
-    ui_print "WARNING: required resetprop backend is unavailable; Aurelis LMKD hook was not installed.";
+    ui_print "ATHENA REBORN: resetprop backend unavailable; legacy Aurelis LMKD hook was not installed.";
     return 0;
   fi;
 
@@ -63,8 +63,8 @@ install_aurelis_lmkd_hook() {
     return 0;
   };
 
-  ui_print "Installed Aurelis LMKD hook.";
-  ui_print "Thresholds apply at boot and the hook self-removes after switching away from Aurelis Nocturn.";
+  ui_print "ATHENA REBORN: installed the legacy Aurelis LMKD compatibility hook.";
+  ui_print "The compatibility hook applies at boot and self-removes when the kernel is no longer Aurelis Nocturn.";
 }
 
 ## boot shell variables
