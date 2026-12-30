@@ -1,0 +1,7 @@
+# ATHENA REBORN native daemon service.
+# The executable is installed independently at /data/adb/athena/athenad.
+service athena /data/adb/athena/athenad
+    class late_start
+    user root
+    group root system
+    seclabel u:r:su:s0
