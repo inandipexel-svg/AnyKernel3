@@ -1,5 +1,5 @@
-### AnyKernel3 Installer
-## osm0sis @ xda-developers
+### ATHENA REBORN — AnyKernel3 Installer
+## AnyKernel3 engine by osm0sis @ xda-developers
 
 ### AnyKernel setup
 # begin properties
