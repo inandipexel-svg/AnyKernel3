@@ -46,11 +46,12 @@ install_athena_init_service() {
   cp -f "$service_rc" "$ramdisk/init.athena.rc" || abort "Could not add ATHENA init service.";
   chown 0:0 "$ramdisk/init.athena.rc" 2>/dev/null;
   chmod 0644 "$ramdisk/init.athena.rc" || abort "Could not set ATHENA init service permissions.";
-  if ! grep -Eq '^[[:space:]]*import[[:space:]]+/init\.athena\.rc([[:space:]]|$)' "$init_rc"; then
-    local init_tmp="$init_rc.athena.tmp";
-    { printf 'import /init.athena.rc\n\n'; cat "$init_rc"; } > "$init_tmp" || abort "Could not prepare ATHENA init import.";
-    mv -f "$init_tmp" "$init_rc" || abort "Could not register ATHENA init import.";
-  fi;
+  local init_body="$init_rc.athena.body";
+  local init_tmp="$init_rc.athena.tmp";
+  sed '/^[[:space:]]*import[[:space:]]*\/init\.athena\.rc[[:space:]]*$/d' "$init_rc" > "$init_body" || abort "Could not normalize ATHENA init imports.";
+  { printf 'import /init.athena.rc\n\n'; cat "$init_body"; } > "$init_tmp" || abort "Could not prepare ATHENA init import.";
+  rm -f "$init_body";
+  mv -f "$init_tmp" "$init_rc" || abort "Could not register ATHENA init import.";
   ui_print "Registered ATHENA daemon with Android init.";
   ui_print "Android init will supervise and restart the independent daemon.";
 }
