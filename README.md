@@ -13,8 +13,9 @@ This repository branch provides the flashable AnyKernel3 packaging layer for the
 
 **Installation order**
 1. Build and extract the separate `ATHENA-daemon` artifact.
-2. Install `athenad` with the included `install-athena-daemon.sh` script.
-3. Flash the matching ATHENA REBORN AnyKernel3 ZIP. The installer aborts if the daemon is missing or the ramdisk init integration cannot be applied.
+2. Push `athenad` and `install-athena-daemon.sh` to `/data/local/tmp`.
+3. Run `adb shell su -c 'sh /data/local/tmp/install-athena-daemon.sh /data/local/tmp/athenad'`.
+4. Flash the matching ATHENA REBORN AnyKernel3 ZIP. The installer aborts if the daemon is missing or the ramdisk init integration cannot be applied.
 
 The upstream AnyKernel3 reference documentation follows.
 
