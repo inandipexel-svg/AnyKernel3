@@ -4,7 +4,7 @@
 
 case "$(uname -r)" in
     *Aurelis-Nocturn*) ;;
-    *) exit 0 ;;
+    *) while true; do sleep 3600; done ;;
 esac
 
 TC=/system/bin/tc
