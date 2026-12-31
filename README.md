@@ -5,14 +5,14 @@ This repository contains **only the kernel-flashing package** for Redmi Note 9
 standard boot-image handling.
 
 ATHENA's native daemon is **not** installed, checked, copied or started by this
-ZIP. The matching `ATHENA-KSU-Module.zip` is installed separately through
-KernelSU Manager. Its `initrc/athena.rc` is injected into Android init by
-KernelSU itself; this AnyKernel package does not edit the ramdisk to register
-the daemon, add boot scripts, or modify network settings.
+ZIP. The builder compiles `athenad` and embeds its ELF payload into the
+KernelSU kernel integration; KernelSU's existing post-fs-data hook materializes
+it at `/data/adb/athenad` and its injected init service starts it.
 
 The source owns kernel configuration and runtime behavior. This installer
-flashes the supplied kernel image and performs no Wi-Fi/TCP script operations,
-legacy LMKD cleanup, or ATHENA daemon deployment.
+flashes only the supplied kernel image and DTBO. It performs no ramdisk edits,
+daemon deployment, Wi-Fi/TCP script operations, legacy LMKD cleanup, or
+network configuration changes.
 
 The upstream AnyKernel3 reference documentation follows.
 
