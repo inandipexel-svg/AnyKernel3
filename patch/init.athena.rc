@@ -2,6 +2,7 @@
 # The executable is installed independently at /data/adb/athena/athenad.
 service athena /data/adb/athena/athenad
     class late_start
+    restart_period 5
     user root
     group root system
     seclabel u:r:su:s0
