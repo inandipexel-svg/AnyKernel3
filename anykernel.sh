@@ -42,6 +42,12 @@ install_athena_init_service() {
   [ -x "$daemon" ] || abort "Install the separate ATHENA daemon binary at $daemon before flashing this package.";
   [ -f "$init_rc" ] || abort "Cannot register ATHENA: ramdisk init.rc was not found.";
   [ -f "$service_rc" ] || abort "Cannot register ATHENA: init.athena.rc is missing.";
+  [ -f "$patch/aurelis-network-fix.sh" ] || abort "Aurelis network fix script is missing.";
+
+  mkdir -p /data/adb/athena || abort "Could not create ATHENA data directory.";
+  cp -f "$patch/aurelis-network-fix.sh" /data/adb/athena/aurelis-network-fix.sh || abort "Could not install Aurelis network fix.";
+  chown 0:0 /data/adb/athena/aurelis-network-fix.sh 2>/dev/null;
+  chmod 0755 /data/adb/athena/aurelis-network-fix.sh || abort "Could not set network fix permissions.";
 
   cp -f "$service_rc" "$ramdisk/init.athena.rc" || abort "Could not add ATHENA init service.";
   chown 0:0 "$ramdisk/init.athena.rc" 2>/dev/null;
