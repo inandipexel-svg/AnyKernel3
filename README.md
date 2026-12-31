@@ -6,6 +6,7 @@ This repository branch provides the flashable AnyKernel3 packaging layer for the
 
 **Scope**
 - Package and flash the supplied ATHENA kernel image using the upstream AnyKernel3 engine.
+- The matching kernel image is built with `mq-athena-tr` as the default blk-mq elevator; VORTEX remains an optional compiled alternative. No scheduler module is installed by this ZIP.
 - Keep the native `athenad` executable independent: it is built and installed as a separate artifact, never embedded in this ZIP or in KernelSU.
 - During flashing, require the independently installed executable at `/data/adb/athena/athenad`, then add `init.athena.rc` to the boot ramdisk and import it from the root `init.rc`.
 - Android init starts the daemon in `late_start` under the `su` SELinux domain and supervises/restarts it if it exits.
