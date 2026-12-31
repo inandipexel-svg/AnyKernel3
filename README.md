@@ -1,22 +1,18 @@
 # ATHENA REBORN — AnyKernel3
 
-**Device packaging branch for ATHENA REBORN on Redmi Note 9 (merlin / MT6768).**
+This repository contains **only the kernel-flashing package** for Redmi Note 9
+(merlin / MT6768). The installer uses the upstream AnyKernel3 engine and its
+standard boot-image handling.
 
-This repository branch provides the flashable AnyKernel3 packaging layer for the ATHENA REBORN kernel. It retains the upstream AnyKernel3 installation engine and its licensing/attribution; project-specific behavior is kept in the device installer and patch scripts.
+ATHENA's native daemon is **not** installed, checked, copied or started by this
+ZIP. The matching `ATHENA-KSU-Module.zip` is installed separately through
+KernelSU Manager. Its `initrc/athena.rc` is injected into Android init by
+KernelSU itself; this AnyKernel package does not edit the ramdisk to register
+the daemon, add boot scripts, or modify network settings.
 
-**Scope**
-- Package and flash the supplied ATHENA kernel image using the upstream AnyKernel3 engine.
-- The matching kernel image is built with `mq-athena-tr` as the default blk-mq elevator; VORTEX remains an optional compiled alternative. No scheduler module is installed by this ZIP.
-- Keep the native `athenad` executable independent: it is built and installed as a separate artifact, never embedded in this ZIP or in KernelSU.
-- During flashing, require the independently installed executable at `/data/adb/athena/athenad`, then add `init.athena.rc` to the boot ramdisk and import it from the root `init.rc`.
-- Android init starts the daemon in `late_start` under the `su` SELinux domain. The service is deliberately non-`oneshot`; init supervises it and restarts it after a crash, with an explicit `restart_period 5` (seconds). The daemon's `flock` prevents duplicate live instances; no competing userspace watchdog is installed.
-- Remove only explicitly owned legacy Aurelis/Astralis LMKD hook scripts. ATHENA does not install or modify those legacy LMKD properties.
-
-**Installation order**
-1. Build and extract the separate `ATHENA-daemon` artifact.
-2. Push `athenad` and `install-athena-daemon.sh` to `/data/local/tmp`.
-3. Run `adb shell su -c 'sh /data/local/tmp/install-athena-daemon.sh /data/local/tmp/athenad'`.
-4. Flash the matching ATHENA REBORN AnyKernel3 ZIP. The installer aborts if the daemon is missing or the ramdisk init integration cannot be applied.
+The source owns kernel configuration and runtime behavior. This installer
+flashes the supplied kernel image and performs no Wi-Fi/TCP script operations,
+legacy LMKD cleanup, or ATHENA daemon deployment.
 
 The upstream AnyKernel3 reference documentation follows.
 
